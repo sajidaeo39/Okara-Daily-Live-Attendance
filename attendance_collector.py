@@ -55,7 +55,7 @@ EXCLUDED_SCHOOL_IDS = {"55048"}
 EXCLUDED_EMIS = {"39399999"}
 
 TIMEOUT = 20
-RETRIES = 1
+RETRIES = 3  # SIS connect timeouts are transient; retry before flagging a school missing
 RETRY_SLEEP = 0.5
 
 
