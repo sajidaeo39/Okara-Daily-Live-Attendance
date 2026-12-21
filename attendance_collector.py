@@ -55,6 +55,16 @@ EXCLUDED_SCHOOL_IDS = {"55048"}
 EXCLUDED_EMIS = {"39399999"}
 
 TIMEOUT = 12
+import os
+FAST=os.environ.get("FAST")=="1"
+PREV_TEACHERS={}
+if FAST:
+    try:
+        for r in json.loads(Path("data.json").read_text()).get("rows",[]):
+            PREV_TEACHERS[str(r.get("EMIS"))]={"Present":r.get("Teacher Present") or 0,"Absent":r.get("Teacher Absent") or 0,"Unmarked":r.get("Teacher Unmarked") or 0,"Marked":(r.get("Teacher Present") or 0)+(r.get("Teacher Absent") or 0),"Total":r.get("Teacher Total") or 0}
+        print(f"FAST mode: previous teacher data for {len(PREV_TEACHERS)} schools")
+    except Exception as e:
+        print(f"FAST mode: no previous teacher data: {e}")
 try:
     STAFF_CACHE={str(k):int(v) for k,v in json.loads(Path("staff_totals.json").read_text()).items()}
 except Exception:
@@ -706,7 +716,7 @@ def main():
                         if filled:
                             with STAFF_CACHE_LOCK:
                                 STAFF_CACHE[str(emis)]=int(filled)
-                    ta = teacher_attendance(local, tid, mid, sid, emis, filled)
+                    ta = PREV_TEACHERS.get(str(emis)) if FAST else teacher_attendance(local, tid, mid, sid, emis, filled)
                 except Exception as e:
                     school_errors.append([tname, tid, mname, mid, sname, "TEACHER", str(e)])
 
