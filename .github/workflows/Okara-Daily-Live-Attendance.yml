@@ -45,7 +45,7 @@ jobs:
           set -u
           for attempt in 1 2; do
             echo "SIS collection attempt ${attempt}/3"
-            python attendance_collector.py --github-data data.json || true
+            FAST=1 python attendance_collector.py --github-data data.json || true
 
             if python - <<'PY'
           import json
