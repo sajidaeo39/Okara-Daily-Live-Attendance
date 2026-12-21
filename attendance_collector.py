@@ -54,14 +54,14 @@ SECONDARY_SCHOOL_IDS = {
 EXCLUDED_SCHOOL_IDS = {"55048"}
 EXCLUDED_EMIS = {"39399999"}
 
-TIMEOUT = 20
+TIMEOUT = 12
 try:
     STAFF_CACHE={str(k):int(v) for k,v in json.loads(Path("staff_totals.json").read_text()).items()}
 except Exception:
     STAFF_CACHE={}
 import threading as _threading
 STAFF_CACHE_LOCK=_threading.Lock()
-RETRIES = 3  # SIS connect timeouts are transient; retry before flagging a school missing
+RETRIES = 1  # hourly: fail fast, next hour retries
 RETRY_SLEEP = 0.5
 
 
