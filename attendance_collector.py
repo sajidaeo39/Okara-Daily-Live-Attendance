@@ -55,6 +55,12 @@ EXCLUDED_SCHOOL_IDS = {"55048"}
 EXCLUDED_EMIS = {"39399999"}
 
 TIMEOUT = 20
+try:
+    STAFF_CACHE={str(k):int(v) for k,v in json.loads(Path("staff_totals.json").read_text()).items()}
+except Exception:
+    STAFF_CACHE={}
+import threading as _threading
+STAFF_CACHE_LOCK=_threading.Lock()
 RETRIES = 3  # SIS connect timeouts are transient; retry before flagging a school missing
 RETRY_SLEEP = 0.5
 
@@ -544,6 +550,10 @@ def write_live_json(rows, errors, output_path, expected_school_keys=None, collec
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8"
     )
+    try:
+        Path("staff_totals.json").write_text(json.dumps(STAFF_CACHE,separators=(",",":")))
+    except Exception:
+        pass
 
 
 def main():
@@ -688,9 +698,14 @@ def main():
                 sa = None
 
                 try:
-                    filled = get_filled_staff_from_sanctioned_posts(
-                        local, DISTRICT, tid, mid, sid, emis
-                    )
+                    filled = STAFF_CACHE.get(str(emis),0)
+                    if not filled:
+                        filled = get_filled_staff_from_sanctioned_posts(
+                            local, DISTRICT, tid, mid, sid, emis
+                        )
+                        if filled:
+                            with STAFF_CACHE_LOCK:
+                                STAFF_CACHE[str(emis)]=int(filled)
                     ta = teacher_attendance(local, tid, mid, sid, emis, filled)
                 except Exception as e:
                     school_errors.append([tname, tid, mname, mid, sname, "TEACHER", str(e)])
