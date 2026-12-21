@@ -716,7 +716,7 @@ def main():
                         if filled:
                             with STAFF_CACHE_LOCK:
                                 STAFF_CACHE[str(emis)]=int(filled)
-                    ta = PREV_TEACHERS.get(str(emis)) if FAST else teacher_attendance(local, tid, mid, sid, emis, filled)
+                    ta = teacher_attendance(local, tid, mid, sid, emis, filled) if (not FAST or (int(str(emis)[-2:])%6 if str(emis)[-2:].isdigit() else 0)==(datetime.now(ZoneInfo("Asia/Karachi")).hour)%6) else PREV_TEACHERS.get(str(emis))
                 except Exception as e:
                     school_errors.append([tname, tid, mname, mid, sname, "TEACHER", str(e)])
 
