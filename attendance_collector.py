@@ -556,6 +556,16 @@ def write_live_json(rows, errors, output_path, expected_school_keys=None, collec
         "rows": data,
         "errors": errors,
     }
+    # Guard: never replace fuller same-day data with a partial collection
+    try:
+        _p=Path(output_path)
+        if _p.exists():
+            _prev=json.loads(_p.read_text())
+            if str(_prev.get("generated_at",""))[:10]==payload["generated_at"][:10] and len(_prev.get("rows",[])) > len(data)*1.1:
+                print(f"Guard: keeping previous fuller data ({len(_prev.get('rows',[]))} rows) over partial ({len(data)})")
+                return
+    except Exception:
+        pass
     Path(output_path).write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8"
