@@ -365,6 +365,45 @@ def teacher_attendance(session, tehsil, markaz, school, emis_code, filled_total)
     }
 
 
+import threading as _threading
+TEACHER_TABLES={}; TEACHER_TABLE_LOCK=_threading.Lock(); TEACHER_TABLE_LOCKS={}
+def teacher_table_map(session, tehsil_id, markaz_id):
+    """Fresh teacher attendance for every school in a Markaz, one request
+    via /dashboard/teacher_attendance_table (replaces per-school stats)."""
+    key=(str(tehsil_id),str(markaz_id))
+    with TEACHER_TABLE_LOCK:
+        if key in TEACHER_TABLES: return TEACHER_TABLES[key]
+        key_lock=TEACHER_TABLE_LOCKS.setdefault(key,_threading.Lock())
+    with key_lock:
+        with TEACHER_TABLE_LOCK:
+            if key in TEACHER_TABLES: return TEACHER_TABLES[key]
+        date_from=datetime.now(ZoneInfo("Asia/Karachi")).strftime("%d/%m/%Y")
+        r=session.get(BASE+"/dashboard/teacher_attendance_table",
+            params={"district_id":DISTRICT,"tehsil_id":tehsil_id,"markaz_id":markaz_id,
+                    "date_from":date_from,"only_kpztp_districts":"false"},
+            timeout=max(TIMEOUT,30),
+            headers={"Accept":"text/html, */*; q=0.01","X-Requested-With":"XMLHttpRequest",
+                     "Referer":BASE+"/","User-Agent":"Mozilla/5.0"})
+        r.raise_for_status()
+        html=r.text
+        try:
+            payload=r.json()
+            if isinstance(payload,dict) and isinstance(payload.get("data"),str): html=payload["data"]
+        except Exception: pass
+        records={}
+        for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>",html,re.I|re.S):
+            cells=[clean(unescape(re.sub(r"<[^>]+>"," ",c)))
+                   for c in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>",tr,re.I|re.S)]
+            if len(cells)<14: continue
+            m=re.search(r"(?<!\d)(\d{8})(?!\d)",cells[1])
+            if not m: continue
+            total=number(cells[2]); present=number(cells[3]); absent=number(cells[5]); unmarked=number(cells[13])
+            records[m.group(1)]={"Present":present,"Absent":absent,"Unmarked":unmarked,
+                                 "Marked":max(0,total-unmarked),"Total":total}
+        with TEACHER_TABLE_LOCK:
+            TEACHER_TABLES[key]=records
+        return records
+
 def get_student_attendance_table_retry(session, tehsil_id, markaz_id, date_from):
     last = None
     for attempt in range(RETRIES + 1):
@@ -726,7 +765,17 @@ def main():
                         if filled:
                             with STAFF_CACHE_LOCK:
                                 STAFF_CACHE[str(emis)]=int(filled)
-                    ta = teacher_attendance(local, tid, mid, sid, emis, filled) if (not FAST or (int(str(emis)[-2:])%3 if str(emis)[-2:].isdigit() else 0)==(datetime.now(ZoneInfo("Asia/Karachi")).hour)%3) else PREV_TEACHERS.get(str(emis))
+                    # Fresh teacher data for ALL schools from Markaz teacher table;
+                    # fallback to previous data / per-school stats if table misses.
+                    try:
+                        ta = teacher_table_map(local, tid, mid).get(str(emis))
+                    except Exception:
+                        ta = None
+                    if ta is None:
+                        ta = PREV_TEACHERS.get(str(emis)) if FAST else teacher_attendance(local, tid, mid, sid, emis, filled)
+                    if ta is not None and not ta.get("Total") and filled:
+                        ta=dict(ta); ta["Total"]=filled
+                        ta["Unmarked"]=max(0,filled-ta.get("Present",0)-ta.get("Absent",0))
                 except Exception as e:
                     school_errors.append([tname, tid, mname, mid, sname, "TEACHER", str(e)])
 
