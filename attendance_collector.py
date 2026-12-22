@@ -397,9 +397,15 @@ def teacher_table_map(session, tehsil_id, markaz_id):
             if len(cells)<14: continue
             m=re.search(r"(?<!\d)(\d{8})(?!\d)",cells[1])
             if not m: continue
-            total=number(cells[2]); present=number(cells[3]); absent=number(cells[5]); unmarked=number(cells[13])
+            total=number(cells[2]); present=number(cells[3]); absent=number(cells[5])
+            # SIS table also carries duty/training/leave categories, so
+            # present+absent+SIS-unmarked can be less than total. Keep SIS
+            # Total/Present/Absent exact and put every remaining teacher
+            # (unmarked + duty/training/leave) in Unmarked, so the row
+            # reconciles: Present + Absent + Unmarked = Total.
+            unmarked=max(0,total-present-absent)
             records[m.group(1)]={"Present":present,"Absent":absent,"Unmarked":unmarked,
-                                 "Marked":max(0,total-unmarked),"Total":total}
+                                 "Marked":present+absent,"Total":total}
         with TEACHER_TABLE_LOCK:
             TEACHER_TABLES[key]=records
         return records
