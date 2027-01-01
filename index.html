@@ -70,12 +70,28 @@
   .toolbar input,.toolbar select,.toolbar .action{height:38px;font-size:10px}
   th,td{padding:6px 5px;font-size:8.5px}
   th:first-child,td:first-child{min-width:118px}
-}#pdfHeader{display:none!important} .errorbox{background:#fff8e8;border:1px solid #e8c66a;color:#6b4e00;padding:10px 12px;border-radius:9px;margin:8px 0 10px;font-size:11px}.errorbox-title{font-weight:750;margin-bottom:7px}.missing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px}.missing-school{background:#fff;border:1px solid #eadfbf;border-radius:7px;padding:7px 9px}.missing-school .school-name{font-weight:750;color:#7f1d1d}.missing-school .school-meta{margin-top:3px;color:#667085;font-size:10px;line-height:1.35}@media(max-width:700px){.errorbox{font-size:9.5px;padding:7px}.missing-grid{grid-template-columns:1fr}.missing-school .school-meta{font-size:9px}} #errorsBox{display:none!important}</style>
+}#pdfHeader{display:none!important} .errorbox{background:#fff8e8;border:1px solid #e8c66a;color:#6b4e00;padding:10px 12px;border-radius:9px;margin:8px 0 10px;font-size:11px}.errorbox-title{font-weight:750;margin-bottom:7px}.missing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px}.missing-school{background:#fff;border:1px solid #eadfbf;border-radius:7px;padding:7px 9px}.missing-school .school-name{font-weight:750;color:#7f1d1d}.missing-school .school-meta{margin-top:3px;color:#667085;font-size:10px;line-height:1.35}@media(max-width:700px){.errorbox{font-size:9.5px;padding:7px}.missing-grid{grid-template-columns:1fr}.missing-school .school-meta{font-size:9px}} #errorsBox{display:none!important}
+/* Sajid The Educational Helper premium theme */
+header{background:linear-gradient(135deg,#0b4f3a,#0e6b4f)!important;color:#fff!important;border-bottom:3px solid #f6b352!important;box-shadow:0 2px 12px rgba(11,79,58,.25)!important;padding:14px 0 12px!important}
+.brand-name{font-size:26px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#f6b352;text-align:center;line-height:1.15}
+.brand-name a{color:#f6b352;text-decoration:none}
+.dashboard-title{background:transparent!important;color:#fff!important;font-size:20px!important;padding:4px 16px 0!important}
+.byline{color:#e8f3ee!important;font-size:12px!important}
+.header-info{color:#d7eadf!important}
+.tab.active{background:#0e6b4f!important;border-color:#0e6b4f!important}
+th{background:#e6f2ec!important;color:#0b4f3a!important}
+.site-footer{background:linear-gradient(135deg,#0b4f3a,#0e6b4f);color:#fff;text-align:center;padding:20px 16px;margin-top:18px;border-top:3px solid #f6b352}
+.site-footer .fname{color:#f6b352;font-size:20px;font-weight:800}
+.site-footer .fname a{color:#f6b352;text-decoration:none}
+.site-footer p{margin:5px 0;font-size:13px;color:#e8f3ee}
+@media(max-width:700px){.brand-name{font-size:19px}.dashboard-title{font-size:16px!important;background:transparent!important;border:0!important;color:#fff!important}header .byline{font-size:10px!important}.header-info{background:transparent!important;color:#d7eadf!important}}
+</style>
 </head>
 <body>
 <header><div class="wrap">
+<div class="brand-name"><a href="https://www.theeducationalhelper.com/" target="_blank" rel="noopener">Sajid The Educational Helper</a></div>
 <h1 class="dashboard-title">Teacher &amp; Student Attendance Dashboard (District Okara)</h1>
-<p class="byline">Developed by M.Sajid AEO Amli Moti (W) Depalpur</p>
+<p class="byline">Created by M. Sajid, AEO Markaz Amli Moti (W) — Sajid The Educational Helper</p>
 <div class="note header-info" id="info"></div>
 </div></header>
 
@@ -118,6 +134,7 @@
 </div>
 </div>
 
+<footer class="site-footer"><div class="fname"><a href="https://www.theeducationalhelper.com/" target="_blank" rel="noopener">Sajid The Educational Helper</a></div><p>Created by M. Sajid, AEO Markaz Amli Moti (W) - Everything for your school, in one place.</p><p>© 2027 Sajid The Educational Helper</p></footer>
 <script>
 let rows=[], currentView='school', reportDate='';
 const LIVE_DATA_URL='data.json';
@@ -433,7 +450,7 @@ document.getElementById('pdfBtn').onclick=()=>{
     const footer=page=>{
       doc.setDrawColor(...line);doc.setLineWidth(.7);doc.line(M,H-25,W-M,H-25);
       doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...muted);
-      doc.text('Dashboard developed by M.Sajid AEO Markaz Amli Moti (W)',W/2,H-12,{align:'center'});
+      doc.text('Created by M. Sajid, AEO Markaz Amli Moti (W) - Sajid The Educational Helper',W/2,H-12,{align:'center'});
       doc.text('Page '+page,M,H-12);
     };
     const drawTableHeader=(y)=>{
